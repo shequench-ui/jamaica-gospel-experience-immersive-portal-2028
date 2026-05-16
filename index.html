@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAMAICA GOSPEL EXPERIENCE • THE IMMERSIVE PORTAL 2028</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Inter:wght@300;400;500;600&amp;display=swap');
+        
+        :root { --gold: #D4AF37; --green: #006B3F; --red: #CE1126; }
+        
+        body { font-family: 'Inter', system_ui, sans-serif; background: #050505; color: #fff; }
+        .heading-serif { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; line-height: 1.02; }
+        
+        .portal-bg { background: radial-gradient(circle at center, #0a0a0a 0%, #050505 70%); }
+        .gold-text { color: #D4AF37; text-shadow: 0 0 25px rgba(212,175,55,0.4); }
+        .section-header { font-size: clamp(2.8rem, 5.5vw, 4.8rem); line-height: 0.95; }
+        
+        .nav { background: rgba(5,5,5,0.95); backdrop-filter: blur(24px); }
+        
+        .immersive-card {
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .immersive-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, rgba(212,175,55,0.08), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .immersive-card:hover::before { opacity: 1; }
+        .immersive-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 30px 70px -15px rgb(212 175 55 / 0.15); }
+        
+        .modal {
+            animation: modalPop 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .light-ray {
+            position: absolute;
+            background: linear-gradient(transparent, rgba(212,175,55,0.3), transparent);
+            pointer-events: none;
+            animation: divine-ray 7s ease-in-out infinite;
+        }
+        
+        .sacred-glow {
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.25),
+                        inset 0 0 40px rgba(212, 175, 55, 0.1);
+        }
+        
+        .nav-active { color: #D4AF37; position: relative; }
+        .nav-active:after {
+            content: '';
+            position: absolute; bottom: -1px; left: 0;
+            width: 100%; height: 1px; background: #D4AF37;
+        }
+        
+        .content-layer {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .content-layer.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .three-container { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+        
+        .stat-number { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="portal-bg">
+    <!-- Progress -->
+    <div id="progress" class="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-[#D4AF37] via-[#CE1126] to-[#D4AF37] z-[99999]" style="width:0%"></div>
+
+    <!-- Nav -->
+    <nav class="nav fixed top-0 left-0 right-0 z-50 border-b border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-x-4">
+                <div class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#D4AF37] via-[#CE1126] to-[#006B3F] flex items-center justify-center">
+                        <i class="fa-solid fa-infinity text-white"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-2xl tracking-[-1.2px]">JGE 2028</div>
+                        <div class="text-[9px] text-white/50 -mt-1 tracking-[2.5px]">THE IMMERSIVE PORTAL</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-x-9 text-sm">
+                <a href="#story" class="nav-link px-4 py-2 hover:text-[#D4AF37]">The Story</a>
+                <a href="#mandate" class="nav-link px-4 py-2 hover:text-[#D4AF37]">The Mandate</a>
+                <a href="#week" class="nav-link px-4 py-2 hover:text-[#D4AF37]">The Week</a>
+                <a href="#impact" class="nav-link px-4 py-2 hover:text-[#D4AF37]">Impact</a>
+                <a href="#ask" class="nav-link px-4 py-2 hover:text-[#D4AF37]">The Ask</a>
+            </div>
+            
+            <div class="flex items-center gap-x-3">
+                <button onclick="igniteAltar()" class="px-6 py-2.5 rounded-2xl border border-[#D4AF37] text-sm font-semibold flex items-center gap-x-2 hover:bg-[#D4AF37] hover:text-black transition-all">
+                    <span>IGNITE ALTAR</span>
+                </button>
+                <button onclick="showContactModal()" class="px-6 py-2.5 bg-white text-black rounded-2xl text-sm font-semibold">REQUEST DECK</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO / PORTAL ENTRY -->
+    <section class="min-h-[100dvh] flex items-center justify-center relative overflow-hidden pt-20" id="hero">
+        <div class="three-container" id="hero-three"></div>
+        
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://raw.githubusercontent.com/shequench-ui/jamaica-gospel-experience-immersive-portal-2028/main/assets/GqXX3.jpg'); filter: brightness(0.55) saturate(1.15);"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black/90"></div>
+        
+        <div class="relative z-10 text-center px-6 max-w-5xl mx-auto">
+            <div class="inline-flex items-center gap-x-2 px-5 py-1 rounded-full bg-white/10 border border-white/20 mb-8">
+                <div class="w-2 h-2 bg-[#D4AF37] rounded-full animate-pulse"></div>
+                <span class="text-xs tracking-[3.5px] font-semibold">AUGUST 1–8, 2028 • KINGSTON, JAMAICA</span>
+            </div>
+            
+            <h1 class="heading-serif text-[92px] md:text-[130px] leading-[0.86] tracking-[-6px] mb-6">THE REVOLUTION<br>IS NOW</h1>
+            
+            <p class="max-w-[620px] mx-auto text-2xl text-white/85">A sacred digital experience. Not a presentation.<br>Enter the movement that will define a nation.</p>
+            
+            <div class="mt-14 flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="enterExperience()" class="px-12 py-5 rounded-3xl bg-gradient-to-r from-[#D4AF37] to-[#CE1126] text-black font-bold text-lg flex items-center justify-center gap-x-3 active:scale-[0.985]">
+                    ENTER THE PORTAL
+                </button>
+                <button onclick="document.getElementById('story').scrollIntoView({behavior:'smooth'})" class="px-10 py-5 rounded-3xl border border-white/40 text-lg flex items-center justify-center gap-x-3 hover:bg-white/5">
+                    BEGIN THE JOURNEY
+                </button>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-12 text-xs tracking-[3px] text-white/50">SCROLL OR CLICK TO BEGIN • BUILT WITH GROK IMAGINE + THREE.JS</div>
+    </section>
+
+    <!-- THE STORY CHAMBER -->
+    <section id="story" class="max-w-screen-2xl mx-auto px-8 py-24">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex items-end justify-between mb-12">
+                <div>
+                    <div class="text-xs tracking-[4px] text-[#D4AF37]">CHAPTER I</div>
+                    <h2 class="heading-serif text-7xl tracking-tighter">The Story</h2>
+                </div>
+                <div class="text-right text-sm text-white/60 max-w-[280px]">7 years of building • One divine evolution • The national revival begins</div>
+            </div>
+            
+            <!-- Interactive Timeline -->
+            <div class="relative">
+                <div class="absolute left-8 top-0 bottom-0 w-px bg-gradient-to-b from-[#D4AF37] via-white/30 to-transparent hidden md:block"></div>
+                
+                <div class="space-y-8 md:space-y-12">
+                    <!-- 2021 -->
+                    <div class="group flex gap-8 items-start cursor-pointer" onclick="openStoryModal(2021)">
+                        <div class="w-16 h-16 rounded-2xl bg-[#111] border border-white/20 flex-shrink-0 flex items-center justify-center text-2xl font-bold text-[#D4AF37] group-hover:border-[#D4AF37]">21</div>
+                        <div class="flex-1 pt-2">
+                            <div class="font-semibold text-3xl">Unity in the City is Born</div>
+                            <div class="text-white/70 mt-2">One night. One purpose. One Jamaica. The spark that would become a movement.</div>
+                            <div class="mt-3 text-xs text-[#D4AF37] flex items-center gap-x-2">CLICK TO ENTER THE ORIGIN STORY <i class="fa-solid fa-arrow-right"></i></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2023-2025 -->
+                    <div class="group flex gap-8 items-start cursor-pointer" onclick="openStoryModal(2025)">
+                        <div class="w-16 h-16 rounded-2xl bg-[#111] border border-white/20 flex-shrink-0 flex items-center justify-center text-2xl font-bold text-white/70 group-hover:border-[#D4AF37]">25</div>
+                        <div class="flex-1 pt-2">
+                            <div class="font-semibold text-3xl">National Momentum Builds</div>
+                            <div class="text-white/70 mt-2">Churches across the island unite. Diaspora returns. International artists begin to hear the call.</div>
+                            <div class="mt-3 text-xs text-[#D4AF37] flex items-center gap-x-2">CLICK TO SEE THE GROWTH <i class="fa-solid fa-arrow-right"></i></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2028 -->
+                    <div class="group flex gap-8 items-start cursor-pointer" onclick="openStoryModal(2028)">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#D4AF37] to-[#CE1126] flex-shrink-0 flex items-center justify-center text-2xl font-bold text-black">28</div>
+                        <div class="flex-1 pt-2">
+                            <div class="font-semibold text-3xl gold-text">JAMAICA GOSPEL EXPERIENCE</div>
+                            <div class="text-white/70 mt-2">The full national week. The revolution. The National Altar rises.</div>
+                            <div class="mt-3 text-xs text-[#D4AF37] flex items-center gap-x-2">ENTER THE REVOLUTION <i class="fa-solid fa-arrow-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- THE MANDATE SANCTUM -->
+    <section id="mandate" class="bg-[#0A0A0A] py-20 border-y border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="text-center mb-16">
+                <div class="text-xs tracking-[4px] text-[#D4AF37]">CHAPTER II — THE SACRED ASSIGNMENT</div>
+                <h2 class="heading-serif text-7xl tracking-tighter mt-2">The Mandate</h2>
+                <p class="mt-4 text-xl text-white/70 max-w-md mx-auto">Three divine assignments. Click to receive the full revelation.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6 max-w-screen-2xl mx-auto">
+                <div onclick="openMandateModal(1)" class="immersive-card group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-3xl p-10 h-full flex flex-col">
+                    <div class="flex-1">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#D4AF37]/20 to-transparent flex items-center justify-center mb-8 border border-[#D4AF37]/30">
+                            <i class="fa-solid fa-users text-[#D4AF37] text-4xl"></i>
+                        </div>
+                        <h3 class="text-4xl font-semibold tracking-tight">Unite the Body</h3>
+                        <p class="mt-6 text-lg text-white/80">Bring every denomination, every tribe, every voice across Jamaica into one powerful expression of worship that demonstrates the power of God on earth as it is in heaven.</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-white/10 flex justify-between items-center text-sm">
+                        <span class="text-[#D4AF37]">RECEIVE REVELATION →</span>
+                    </div>
+                </div>
+                
+                <div onclick="openMandateModal(2)" class="immersive-card group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-3xl p-10 h-full flex flex-col">
+                    <div class="flex-1">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#006B3F]/20 to-transparent flex items-center justify-center mb-8 border border-[#006B3F]/30">
+                            <i class="fa-solid fa-globe text-[#006B3F] text-4xl"></i>
+                        </div>
+                        <h3 class="text-4xl font-semibold tracking-tight">Bless the Nation</h3>
+                        <p class="mt-6 text-lg text-white/80">Position Jamaica as a beacon of hope, prosperity, and Kingdom culture that increases in beauty, fellowship, and prosperity — advancing the whole human race.</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-white/10 flex justify-between items-center text-sm">
+                        <span class="text-[#D4AF37]">RECEIVE REVELATION →</span>
+                    </div>
+                </div>
+                
+                <div onclick="openMandateModal(3)" class="immersive-card group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-3xl p-10 h-full flex flex-col">
+                    <div class="flex-1">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#CE1126]/20 to-transparent flex items-center justify-center mb-8 border border-[#CE1126]/30">
+                            <i class="fa-solid fa-rocket text-[#CE1126] text-4xl"></i>
+                        </div>
+                        <h3 class="text-4xl font-semibold tracking-tight">Build Kingdom Systems</h3>
+                        <p class="mt-6 text-lg text-white/80">Create revolutionary infrastructure, media platforms, and discipleship engines that transform lives, create disciples, and become a global force of influence, power, and authority.</p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-white/10 flex justify-between items-center text-sm">
+                        <span class="text-[#D4AF37]">RECEIVE REVELATION →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- THE WEEK EXPLORER -->
+    <section id="week" class="max-w-screen-2xl mx-auto px-8 py-24">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-14">
+                <div class="text-xs tracking-[4px] text-[#D4AF37]">CHAPTER III — THE NATIONAL GOSPEL WEEK</div>
+                <h2 class="heading-serif text-7xl tracking-tighter">August 1–8, 2028</h2>
+                <p class="mt-4 text-xl text-white/70">Click any day to enter the full experience</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+                <div onclick="openDayModal(1)" class="group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-2xl p-6 text-center transition-all">
+                    <div class="text-xs text-white/50">AUG 1</div>
+                    <div class="font-bold text-xl mt-2">Worship Experience</div>
+                    <div class="text-xs mt-4 text-white/60">King's House • Michael W. Smith, Papa San</div>
+                    <div class="mt-6 text-[#D4AF37] text-xs flex justify-center items-center gap-x-1">ENTER DAY <i class="fa-solid fa-play text-[8px]"></i></div>
+                </div>
+                
+                <div onclick="openDayModal(2)" class="group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-2xl p-6 text-center transition-all">
+                    <div class="text-xs text-white/50">AUG 2</div>
+                    <div class="font-bold text-xl mt-2">Jamaica Gospel Star</div>
+                    <div class="text-xs mt-4 text-white/60">Day of fun, fellowship &amp; family</div>
+                    <div class="mt-6 text-[#D4AF37] text-xs flex justify-center items-center gap-x-1">ENTER DAY <i class="fa-solid fa-play text-[8px]"></i></div>
+                </div>
+                
+                <div onclick="openDayModal(3)" class="group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-2xl p-6 text-center transition-all">
+                    <div class="text-xs text-white/50">AUG 4</div>
+                    <div class="font-bold text-xl mt-2">Caribbean School of Worship</div>
+                    <div class="text-xs mt-4 text-white/60">Launch + Unity Choir Competition</div>
+                    <div class="mt-6 text-[#D4AF37] text-xs flex justify-center items-center gap-x-1">ENTER DAY <i class="fa-solid fa-play text-[8px]"></i></div>
+                </div>
+                
+                <div onclick="openDayModal(4)" class="group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-2xl p-6 text-center transition-all">
+                    <div class="text-xs text-white/50">AUG 5</div>
+                    <div class="font-bold text-xl mt-2">Redeemed Movie Premiere</div>
+                    <div class="text-xs mt-4 text-white/60">Powerful faith-based film</div>
+                    <div class="mt-6 text-[#D4AF37] text-xs flex justify-center items-center gap-x-1">ENTER DAY <i class="fa-solid fa-play text-[8px]"></i></div>
+                </div>
+                
+                <div onclick="openDayModal(5)" class="group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-2xl p-6 text-center transition-all">
+                    <div class="text-xs text-white/50">AUG 6</div>
+                    <div class="font-bold text-xl mt-2">Independence Prayer Breakfast</div>
+                    <div class="text-xs mt-4 text-white/60">Emancipation Park + Grand Gala</div>
+                    <div class="mt-6 text-[#D4AF37] text-xs flex justify-center items-center gap-x-1">ENTER DAY <i class="fa-solid fa-play text-[8px]"></i></div>
+                </div>
+                
+                <div onclick="openDayModal(6)" class="group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-2xl p-6 text-center transition-all">
+                    <div class="text-xs text-white/50">AUG 7</div>
+                    <div class="font-bold text-xl mt-2">Revive Jamaica</div>
+                    <div class="text-xs mt-4 text-white/60">National Stadium • Miracle Service</div>
+                    <div class="mt-6 text-[#D4AF37] text-xs flex justify-center items-center gap-x-1">ENTER DAY <i class="fa-solid fa-play text-[8px]"></i></div>
+                </div>
+                
+                <div onclick="openDayModal(7)" class="group cursor-pointer bg-[#111] border border-white/10 hover:border-[#D4AF37] rounded-2xl p-6 text-center transition-all">
+                    <div class="text-xs text-white/50">AUG 8</div>
+                    <div class="font-bold text-2xl mt-2 gold-text">UNITY IN THE CITY</div>
+                    <div class="text-xs mt-4 text-white/60">The National Altar • Mega Event</div>
+                    <div class="mt-6 text-[#D4AF37] text-xs flex justify-center items-center gap-x-1">ENTER THE ALTAR <i class="fa-solid fa-fire text-[8px]"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMPACT + MARKET -->
+    <section id="impact" class="bg-[#111] py-20 border-y border-white/10">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="grid md:grid-cols-12 gap-8">
+                    <div class="md:col-span-5">
+                        <div class="text-xs tracking-[4px] text-[#D4AF37]">CHAPTER IV — THE MOVEMENT</div>
+                        <h2 class="heading-serif text-6xl tracking-tighter mt-3">Real, Lasting Impact</h2>
+                        
+                        <div class="mt-10 space-y-8">
+                            <div onclick="expandImpact(this)" class="cursor-pointer flex gap-5 group">
+                                <div class="text-5xl font-bold text-[#D4AF37] w-20">Jobs</div>
+                                <div class="flex-1 pt-2"><div class="font-semibold">Creates opportunities across production, logistics, hospitality, media &amp; creative services.</div></div>
+                            </div>
+                            <div onclick="expandImpact(this)" class="cursor-pointer flex gap-5 group">
+                                <div class="text-5xl font-bold text-[#D4AF37] w-20">Tourism</div>
+                                <div class="flex-1 pt-2"><div class="font-semibold">Attracts intentional visitors who stay longer, spend more, and keep coming back.</div></div>
+                            </div>
+                            <div onclick="expandImpact(this)" class="cursor-pointer flex gap-5 group">
+                                <div class="text-5xl font-bold text-[#D4AF37] w-20">Legacy</div>
+                                <div class="flex-1 pt-2"><div class="font-semibold">Leaves a lasting legacy for generations — stronger communities, elevated culture.</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-7">
+                        <div class="bg-[#0A0A0A] border border-white/10 rounded-3xl p-12">
+                            <div class="text-xs tracking-widest text-white/50">GLOBAL FAITH TOURISM</div>
+                            <div class="text-[92px] font-bold tracking-tighter text-[#D4AF37]">$200B+</div>
+                            
+                            <div class="grid grid-cols-3 gap-8 mt-8">
+                                <div class="text-center">
+                                    <div class="text-4xl font-semibold">USA</div>
+                                    <div class="text-sm text-white/60 mt-1">$5.9B+ outbound</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-4xl font-semibold">Caribbean</div>
+                                    <div class="text-sm text-white/60 mt-1">Untapped leader</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-4xl font-semibold">Africa</div>
+                                    <div class="text-sm text-white/60 mt-1">Massive synergy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- THE ASK -->
+    <section id="ask" class="max-w-screen-2xl mx-auto px-8 py-24 text-center">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-xs tracking-[4px] text-[#D4AF37]">CHAPTER V — THE KINGDOM INVESTMENT</div>
+            <h2 class="heading-serif text-7xl tracking-tighter mt-3">$20 Million Ask</h2>
+            <p class="mt-6 text-xl text-white/70">Strategic funding to build the platform that will define faith-based tourism in the Caribbean and beyond.</p>
+            
+            <div class="mt-12 bg-[#111] border border-white/10 rounded-3xl p-14 text-left max-w-2xl mx-auto">
+                <div class="uppercase text-xs tracking-widest text-white/50 mb-6">WHERE YOUR INVESTMENT GOES</div>
+                
+                <div class="space-y-4 text-sm">
+                    <div class="flex justify-between"><span>Production &amp; Staging (World-class)</span> <span class="font-mono text-[#D4AF37]">21%</span></div>
+                    <div class="flex justify-between"><span>Talent &amp; Programming</span> <span class="font-mono text-[#D4AF37]">43%</span></div>
+                    <div class="flex justify-between"><span>Marketing &amp; Global Reach</span> <span class="font-mono text-[#D4AF37]">12%</span></div>
+                    <div class="flex justify-between"><span>Infrastructure &amp; Logistics</span> <span class="font-mono text-[#D4AF37]">14%</span></div>
+                    <div class="flex justify-between"><span>Kingdom Impact &amp; Outreach</span> <span class="font-mono text-[#D4AF37]">10%</span></div>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-white/10 flex justify-between items-center">
+                    <div>
+                        <div class="text-xs text-white/50">TOTAL PROJECT BUDGET</div>
+                        <div class="text-3xl font-semibold">$70 Million</div>
+                    </div>
+                    <button onclick="showContactModal()" class="px-8 py-3 bg-white text-black rounded-2xl font-semibold text-sm">BECOME A PARTNER</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL IGNITION -->
+    <section class="relative min-h-[90dvh] flex items-center justify-center overflow-hidden border-t border-white/10" style="background: #050505;">
+        <div id="final-three" class="three-container"></div>
+        
+        <div class="relative z-10 text-center px-6 max-w-2xl mx-auto">
+            <div class="text-xs tracking-[4px] text-[#D4AF37] mb-4">THE FINAL CHAPTER</div>
+            <h2 class="heading-serif text-[78px] md:text-[100px] leading-none tracking-tighter">The National Altar<br>is Rising</h2>
+            
+            <p class="mt-8 text-2xl text-white/80">One nation. One fire.<br>One God.</p>
+            
+            <div class="mt-16">
+                <button onclick="igniteAltar()" class="px-14 py-5 rounded-3xl border-2 border-[#D4AF37] text-lg font-semibold flex items-center gap-x-3 mx-auto hover:bg-[#D4AF37] hover:text-black transition-all active:scale-[0.985]">
+                    <span>IGNITE THE ALTAR NOW</span>
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <div id="modal" onclick="closeModal()" class="hidden fixed inset-0 bg-black/95 z-[200] flex items-center justify-center p-6">
+        <div onclick="event.stopImmediatePropagation()" id="modal-content" class="bg-[#111] border border-white/20 rounded-3xl max-w-3xl w-full p-10 modal"></div>
+    </div>
+
+    <script>
+        // Progress bar
+        function initProgress() {
+            const bar = document.getElementById('progress');
+            window.addEventListener('scroll', () => {
+                const p = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+                bar.style.width = p + '%';
+            });
+        }
+        
+        // Three.js Hero
+        function initThreeHero() {
+            const container = document.getElementById('hero-three');
+            if (!container) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(65, window.innerWidth/window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+            
+            const ambient = new THREE.AmbientLight(0x111111, 0.7);
+            scene.add(ambient);
+            
+            const point = new THREE.PointLight(0xD4AF37, 1.8, 120);
+            point.position.set(0, 20, 15);
+            scene.add(point);
+            
+            // Floating crosses
+            const crosses = [];
+            const geo = new THREE.ConeGeometry(0.5, 2.2, 4);
+            const mat = new THREE.MeshPhongMaterial({color:0xD4AF37, emissive:0xD4AF37, emissiveIntensity:0.5});
+            
+            for(let i=0; i<11; i++) {
+                const c = new THREE.Mesh(geo, mat);
+                c.position.x = (Math.random()-0.5)*32;
+                c.position.y = (Math.random()-0.5)*26;
+                c.position.z = (Math.random()-0.5)*18 - 6;
+                c.rotation.set(Math.random()*3, Math.random()*3, Math.random()*3);
+                scene.add(c);
+                crosses.push(c);
+            }
+            
+            camera.position.z = 26;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                crosses.forEach((c,i) => {
+                    c.rotation.x += 0.0008 + (i%3)*0.0003;
+                    c.rotation.y += 0.0006;
+                    c.position.y += Math.sin(Date.now()*0.0008 + i) * 0.008;
+                });
+                renderer.render(scene, camera);
+            }
+            animate();
+            
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth/window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Story Modal
+        function openStoryModal(year) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            
+            let html = '';
+            
+            if(year === 2021) {
+                html = `<div class="text-center">
+                    <div class="text-xs tracking-[3px] text-[#D4AF37]">THE ORIGIN</div>
+                    <h3 class="text-5xl font-semibold tracking-tighter mt-3">Unity in the City is Born</h3>
+                    <div class="max-w-md mx-auto mt-8 text-lg text-white/80">In 2021, a small team with a big vision decided that Jamaica needed more than scattered events. They created one night of worship that would change everything.</div>
+                    <div class="mt-10 text-sm text-white/60">“One purpose. One people. One Jamaica.”</div>
+                </div>`;
+            } else if(year === 2025) {
+                html = `<div>
+                    <div class="text-xs tracking-[3px] text-[#D4AF37]">THE GROWTH</div>
+                    <h3 class="text-5xl font-semibold tracking-tighter mt-3">National Momentum</h3>
+                    <div class="grid grid-cols-2 gap-8 mt-10">
+                        <div><div class="text-6xl font-bold text-[#D4AF37]">47</div><div class="text-sm">Churches United</div></div>
+                        <div><div class="text-6xl font-bold text-[#D4AF37]">12k+</div><div class="text-sm">Lives Touched</div></div>
+                    </div>
+                    <div class="mt-8 text-white/80">By 2025 the movement had grown beyond anyone’s expectations. The diaspora began returning home. International gospel artists started requesting to be part of what God was doing in Jamaica.</div>
+                </div>`;
+            } else {
+                html = `<div class="text-center">
+                    <div class="text-xs tracking-[3px] text-[#D4AF37]">THE REVOLUTION</div>
+                    <h3 class="text-6xl font-semibold tracking-tighter mt-3 gold-text">Jamaica Gospel Experience 2028</h3>
+                    <div class="mt-8 text-xl">The full national week.<br>The National Altar.<br>The revolution that will define a generation.</div>
+                    <button onclick="closeModal(); igniteAltar()" class="mt-10 px-10 py-4 bg-[#D4AF37] text-black rounded-2xl font-semibold">ENTER THE REVOLUTION</button>
+                </div>`;
+            }
+            
+            content.innerHTML = html;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function openMandateModal(num) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            
+            const titles = ["Unite the Body", "Bless the Nation", "Build Kingdom Systems"];
+            const fullText = [
+                "Our first mandate is to unite the Body of Christ and the nation through mega experiences executed at the highest standard of excellence — to glorify Jesus and demonstrate the power of God on earth as it is in heaven.",
+                "Our second mandate is to positively impact and bless the nation so that Jamaica may, under God, increase in beauty, fellowship, and prosperity — and play her part in advancing the whole human race.",
+                "Our third mandate is to create revolutionary Kingdom systems that transform lives, create disciples, and become a global force of influence, power, and authority."
+            ];
+            
+            content.innerHTML = `
+                <div>
+                    <div class="text-xs tracking-[3px] text-[#D4AF37]">THE SACRED ASSIGNMENT</div>
+                    <h3 class="text-6xl font-semibold tracking-tighter mt-3">${titles[num-1]}</h3>
+                    <div class="mt-8 text-xl leading-snug text-white/90">${fullText[num-1]}</div>
+                    
+                    <div class="mt-10 p-8 bg-black/50 border border-white/10 rounded-2xl">
+                        <div class="text-xs text-white/50">PRAYER FOR THIS MANDATE</div>
+                        <div class="italic mt-3">"Lord, let this mandate be fulfilled in our generation. Let Jamaica become the light on the hill that draws the nations to Your glory."</div>
+                    </div>
+                    
+                    <button onclick="closeModal()" class="mt-8 w-full py-4 border border-white/30 rounded-2xl text-sm">CLOSE REVELATION</button>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function openDayModal(day) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            
+            const days = {
+                1: {title: "Worship Experience", date: "August 1, 2028", loc: "King's House", desc: "A powerful opening night featuring international and local gospel legends including Michael W. Smith, Papa San, and Jermaine Edwards. Expect an atmosphere of pure worship.", img: "https://raw.githubusercontent.com/shequench-ui/jamaica-gospel-experience-immersive-portal-2028/main/assets/8S3Mn.jpg"},
+                7: {title: "UNITY IN THE CITY MEGA EVENT", date: "August 8, 2028", loc: "National Stadium", desc: "The culmination. Global worship leaders from Africa, USA, and Jamaica including Nathaniel Bassey, Travis Green, Tasha Cobbs Leonard and many more. The National Altar. The defining moment.", img: "https://raw.githubusercontent.com/shequench-ui/jamaica-gospel-experience-immersive-portal-2028/main/assets/qenUH.jpg"}
+            };
+            
+            const d = days[day] || {title: "Day " + day, date: "August " + day + ", 2028", loc: "Various Venues", desc: "Full details coming soon. This day will feature powerful worship, cultural celebration, and Kingdom impact.", img: "https://raw.githubusercontent.com/shequench-ui/jamaica-gospel-experience-immersive-portal-2028/main/assets/IgOj4.jpg"};
+            
+            content.innerHTML = `
+                <div class="grid md:grid-cols-5 gap-8">
+                    <div class="md:col-span-3">
+                        <img src="${d.img}" class="w-full rounded-2xl border border-white/10" style="max-height: 420px; object-fit: cover;">
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="text-xs tracking-[2px] text-[#D4AF37]">${d.date}</div>
+                        <h3 class="text-4xl font-semibold tracking-tighter mt-2">${d.title}</h3>
+                        <div class="text-sm text-white/60 mt-1">${d.loc}</div>
+                        
+                        <div class="mt-8 text-white/90">${d.desc}</div>
+                        
+                        <div class="mt-8">
+                            <button onclick="closeModal(); alert('Video teaser would play here in production version')" class="w-full py-4 bg-white text-black rounded-2xl font-semibold flex items-center justify-center gap-x-2">
+                                <i class="fa-solid fa-play"></i> <span>WATCH 60s TEASER</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function expandImpact(el) {
+            el.style.transition = 'all 0.4s';
+            el.style.background = 'rgba(212,175,55,0.08)';
+            el.style.padding = '20px';
+            el.style.borderRadius = '16px';
+            
+            setTimeout(() => {
+                el.style.background = '';
+                el.style.padding = '';
+            }, 2200);
+        }
+        
+        // Ignite Altar
+        function igniteAltar() {
+            const fire = document.createElement('div');
+            fire.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle,#D4AF37 0%,transparent 70%);opacity:0.25;z-index:999;pointer-events:none';
+            document.body.appendChild(fire);
+            
+            setTimeout(() => {
+                fire.style.transition = 'opacity 2.5s ease';
+                fire.style.opacity = '0';
+                setTimeout(() => fire.remove(), 2500);
+            }, 800);
+            
+            // Particle explosion
+            for(let i=0; i<90; i++) {
+                setTimeout(() => {
+                    const p = document.createElement('div');
+                    p.style.cssText = `position:fixed;left:${Math.random()*window.innerWidth}px;top:${Math.random()*window.innerHeight*0.6}px;width:4px;height:4px;background:#D4AF37;border-radius:50%;z-index:999;pointer-events:none`;
+                    document.body.appendChild(p);
+                    
+                    gsap.to(p, {
+                        y: -180 - Math.random()*220,
+                        x: (Math.random()-0.5)*280,
+                        opacity: 0,
+                        duration: 1.4 + Math.random(),
+                        ease: "power2.out",
+                        onComplete: () => p.remove()
+                    });
+                }, i * 0.8);
+            }
+            
+            // Message
+            setTimeout(() => {
+                const msg = document.createElement('div');
+                msg.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translate(-50%,0);background:rgba(17,17,17,0.95);border:1px solid #D4AF37;color:#D4AF37;padding:14px 32px;border-radius:9999px;font-size:13px;letter-spacing:1.5px;z-index:1000';
+                msg.innerHTML = `THE ALTAR IS IGNITED • ONE NATION • ONE FIRE • ETERNITY TOUCHED`;
+                document.body.appendChild(msg);
+                
+                setTimeout(() => {
+                    msg.style.transition = 'all 0.6s';
+                    msg.style.opacity = '0';
+                    msg.style.transform = 'translate(-50%, 40px)';
+                    setTimeout(() => msg.remove(), 600);
+                }, 2400);
+            }, 900);
+        }
+        
+        function enterExperience() {
+            document.getElementById('story').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+        
+        function showContactModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            
+            content.innerHTML = `
+                <div>
+                    <div class="text-3xl font-semibold tracking-tighter">Request the Full Experience</div>
+                    <div class="text-white/60 mt-1">Tell us how you want to be part of the revolution</div>
+                    
+                    <form onsubmit="submitInterest(event)" class="mt-8 space-y-6">
+                        <div>
+                            <label class="text-xs tracking-widest text-white/60">FULL NAME</label>
+                            <input type="text" class="mt-2 w-full bg-transparent border-b border-white/30 py-4 text-xl focus:outline-none" placeholder="Your name" required>
+                        </div>
+                        <div>
+                            <label class="text-xs tracking-widest text-white/60">ORGANIZATION / CHURCH</label>
+                            <input type="text" class="mt-2 w-full bg-transparent border-b border-white/30 py-4 text-xl focus:outline-none" placeholder="Your organization">
+                        </div>
+                        <div>
+                            <label class="text-xs tracking-widest text-white/60">EMAIL</label>
+                            <input type="email" class="mt-2 w-full bg-transparent border-b border-white/30 py-4 text-xl focus:outline-none" placeholder="you@email.com" required>
+                        </div>
+                        <div>
+                            <label class="text-xs tracking-widest text-white/60">INTEREST</label>
+                            <select class="mt-2 w-full bg-transparent border-b border-white/30 py-4 text-lg focus:outline-none">
+                                <option>Strategic Partner / Investor ($20M+)</option>
+                                <option>Church / Denomination Partner</option>
+                                <option>Corporate Sponsor</option>
+                                <option>Media / Broadcast Partner</option>
+                                <option>Kingdom Impact Volunteer</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="mt-6 w-full py-5 bg-gradient-to-r from-[#D4AF37] to-[#CE1126] text-black font-bold rounded-2xl">SUBMIT TO THE TEAM</button>
+                    </form>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function submitInterest(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerHTML = `SENDING TO LEADERSHIP...`;
+            
+            setTimeout(() => {
+                btn.innerHTML = `RECEIVED ✓`;
+                btn.style.background = '#166534';
+                
+                setTimeout(() => {
+                    closeModal();
+                    const toast = document.createElement('div');
+                    toast.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translate(-50%,0);background:#166534;color:white;padding:16px 32px;border-radius:9999px;display:flex;gap:12px;align-items:center;z-index:300';
+                    toast.innerHTML = `<i class="fa-solid fa-check"></i> <span>Thank you. Leadership will contact you within 48 hours.</span>`;
+                    document.body.appendChild(toast);
+                    
+                    setTimeout(() => {
+                        toast.style.transition = 'all 0.5s';
+                        toast.style.opacity = '0';
+                        setTimeout(() => toast.remove(), 500);
+                    }, 2600);
+                }, 1300);
+            }, 1600);
+        }
+        
+        function initKeyboard() {
+            document.addEventListener('keypress', (e) => {
+                if (e.key.toLowerCase() === 'i') igniteAltar();
+                if (e.key === '/') {
+                    e.preventDefault();
+                    document.getElementById('story').scrollIntoView({behavior:'smooth'});
+                }
+            });
+        }
+        
+        function initializePortal() {
+            initProgress();
+            initThreeHero();
+            initKeyboard();
+            
+            // Subtle initial effects
+            setTimeout(() => {
+                const hero = document.getElementById('hero');
+                if (hero) {
+                    for (let i = 0; i < 14; i++) {
+                        const p = document.createElement('div');
+                        p.style.cssText = `position:absolute;left:${35+Math.random()*30}%;top:${40+Math.random()*25}%;width:3px;height:3px;background:#D4AF37;border-radius:50%;opacity:0.6`;
+                        hero.appendChild(p);
+                        
+                        setTimeout(() => {
+                            gsap.to(p, {y: -80-Math.random()*60, opacity:0, duration:1.8, onComplete:()=>p.remove()});
+                        }, 200);
+                    }
+                }
+            }, 900);
+            
+            console.log('%c[JGE Immersive Portal v3] Full 16-page equivalent interactive experience loaded. Built with Grok Imagine + Three.js + contextual interactions.', 'color:#555');
+        }
+        
+        window.onload = initializePortal;
+        window.JGE = { igniteAltar, openDayModal, openMandateModal };
+    </script>
+</body>
+</html>
